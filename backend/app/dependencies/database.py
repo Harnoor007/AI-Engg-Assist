@@ -1,15 +1,12 @@
-from collections.abc import Generator
+from typing import AsyncGenerator
 
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.session import SessionLocal
+from app.db.session import AsyncSessionLocal
 
 
-def get_db() -> Generator[Session, None, None]:
-    db = SessionLocal()
+async def get_db() -> AsyncGenerator[AsyncSession, None]:
 
-    try:
-        yield db
+    async with AsyncSessionLocal() as session:
 
-    finally:
-        db.close()
+        yield session
