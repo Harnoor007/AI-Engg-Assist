@@ -2,12 +2,19 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.user import User
+from app.repositories.base_repository import BaseRepository
 
 
-class UserRepository:
+class UserRepository(BaseRepository[User]):
 
-    def __init__(self, db: AsyncSession):
-        self.db = db
+    def __init__(
+        self,
+        db: AsyncSession,
+    ):
+        super().__init__(
+            db=db,
+            model=User,
+        )
 
     async def get_by_email(
         self,
@@ -20,22 +27,4 @@ class UserRepository:
             )
         )
 
-        return result.scalar_one_or_none()
-
-    async def create(
-        self,
-        user: User,
-    ):
-
-        self.db.add(user)
-
-        await self.db.commit()
-
-        await self.db.refresh(user)
-
-        return user
-
-    async def get_by_id(self, user_id):
-        
-        result = await self.db.execute(select(User).where(User.id == user_id))
         return result.scalar_one_or_none()

@@ -5,6 +5,19 @@ from app.dependencies.database import get_db
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
 
+from app.clients.gemini_client import GeminiClient
+from app.dependencies.clients import get_gemini_client
+from app.services.chat_service import ChatService
+
+from app.repositories.conversation_repository import ConversationRepository
+from app.services.conversation_service import ConversationService
+
+from app.repositories.message_repository import MessageRepository
+from app.services.message_service import MessageService
+
+from app.dependencies.prompting import get_prompt_builder
+from app.prompting.prompt_builder import PromptBuilder
+
 
 def get_user_repository(
     db: AsyncSession = Depends(get_db),
@@ -16,3 +29,48 @@ def get_auth_service(
     repository: UserRepository = Depends(get_user_repository),
 ) -> AuthService:
     return AuthService(repository)
+
+def get_conversation_repository(
+    db: AsyncSession = Depends(get_db),
+) -> ConversationRepository:
+
+    return ConversationRepository(db)
+
+
+def get_conversation_service(
+    repository: ConversationRepository = Depends(
+        get_conversation_repository
+    ),
+) -> ConversationService:
+
+    return ConversationService(repository)
+
+def get_message_repository(
+    db: AsyncSession = Depends(get_db),
+) -> MessageRepository:
+
+    return MessageRepository(db)
+
+
+def get_message_service(
+    repository: MessageRepository = Depends(
+        get_message_repository
+    ),
+) -> MessageService:
+
+    return MessageService(repository)
+
+
+def get_chat_service(
+    gemini_client: GeminiClient = Depends(get_gemini_client),
+    conversation_service: ConversationService = Depends(get_conversation_service),
+    message_service: MessageService = Depends(get_message_service),
+    prompt_builder: PromptBuilder = Depends(get_prompt_builder),
+):
+
+    return ChatService(
+        gemini_client=gemini_client,
+        conversation_service=conversation_service,
+        message_service=message_service,
+        prompt_builder=prompt_builder,
+    )

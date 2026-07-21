@@ -4,6 +4,8 @@ from sqlalchemy import String
 from sqlalchemy.orm import Mapped
 from sqlalchemy.orm import mapped_column
 
+from sqlalchemy.orm import relationship
+
 from app.models.base_model import BaseModel
 
 
@@ -30,4 +32,10 @@ class User(BaseModel):
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
+    )
+
+    conversations = relationship(
+    "Conversation",
+    back_populates="user",
+    cascade="all, delete-orphan",
     )

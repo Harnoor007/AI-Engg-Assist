@@ -25,7 +25,8 @@ class AuthService:
         email: str,
         password: str,
     ):
-
+        email = email.strip().lower()
+        
         existing = await self.repository.get_by_email(
             email
         )
@@ -48,6 +49,7 @@ class AuthService:
         email: str,
         password: str,
     ):
+        email = email.strip().lower()
 
         user = await self.repository.get_by_email(email)
 
