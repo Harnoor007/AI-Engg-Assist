@@ -1,5 +1,8 @@
 from app.models import user
-from fastapi import HTTPException
+from app.exceptions import (
+    UserAlreadyExistsException,
+    InvalidCredentialsException,
+)
 
 from app.core.security import hash_password
 from app.models.user import User
@@ -28,11 +31,7 @@ class AuthService:
         )
 
         if existing:
-
-            raise HTTPException(
-                status_code=400,
-                detail="Email already registered",
-            )
+            raise UserAlreadyExistsException()
 
         user = User(
             name=name,
@@ -53,19 +52,13 @@ class AuthService:
         user = await self.repository.get_by_email(email)
 
         if not user:
-            raise HTTPException(
-            status_code=401,
-            detail="Invalid credentials",
-        )
+            raise InvalidCredentialsException()
 
         if not verify_password(
             password,
             user.hashed_password,
         ):
-            raise HTTPException(
-                status_code=401,
-                detail="Invalid credentials",
-            )
+            raise InvalidCredentialsException()
 
         token = create_access_token(user.id)
 
