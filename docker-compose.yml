@@ -49,8 +49,22 @@ services:
 
       - "5050:80"
 
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: ai-qdrant
+
+    restart: always
+
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_data:/qdrant/storage
+
 volumes:
 
   postgres_data:
 
   redis_data:
+
+  qdrant_data:

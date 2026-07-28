@@ -85,3 +85,21 @@ class GeminiClient:
 
             if chunk.text:
                 yield chunk.text
+
+    async def embed(
+        self,
+        text: str,
+    ) -> list[float]:
+        """
+        Generate an embedding for text.
+        """
+
+        response = await self.client.aio.models.embed_content(
+            model=settings.EMBEDDING_MODEL,
+            contents=text,
+            config=types.EmbedContentConfig(
+                output_dimensionality=settings.EMBEDDING_DIMENSIONS,
+            ),
+        )
+
+        return response.embeddings[0].values

@@ -9,6 +9,16 @@ from app.models.user import User
 
 from fastapi.responses import StreamingResponse
 
+from app.clients.vector_client import VectorClient
+from app.dependencies.vector import get_vector_client
+
+from app.services.embedding_service import EmbeddingService
+from app.dependencies.services import get_embedding_service
+
+from app.schemas.document import DocumentRequest
+from app.services.document_service import DocumentService
+from app.dependencies.services import get_document_service
+
 router = APIRouter(
     prefix="/chat",
     tags=["Chat"],
@@ -59,3 +69,47 @@ async def stream_test(
         media_type="text/plain",
     )
 
+@router.get("/vector")
+async def vector_status(
+    client: VectorClient = Depends(get_vector_client),
+):
+    collections = client.client.get_collections()
+
+    return {
+        "collections": [
+            c.name
+            for c in collections.collections
+        ]
+    }
+
+@router.get("/embedding-test")
+async def embedding_test(
+    service: EmbeddingService = Depends(
+        get_embedding_service
+    ),
+):
+
+    embedding = await service.generate_embedding(
+        "FastAPI is a Python framework."
+    )
+
+    return {
+        "dimensions": len(embedding),
+        "preview": embedding[:5],
+    }
+
+@router.post("/documents")
+async def upload_document(
+    request: DocumentRequest,
+    service: DocumentService = Depends(
+        get_document_service
+    ),
+):
+
+    await service.store_text(
+        request.text
+    )
+
+    return {
+        "message": "Document stored successfully."
+    }

@@ -14,6 +14,13 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str
     ACCESS_TOKEN_EXPIRE_MINUTES: int
 
+    QDRANT_HOST: str
+    QDRANT_PORT: int
+    QDRANT_COLLECTION: str
+
+    EMBEDDING_MODEL: str
+    EMBEDDING_DIMENSIONS: int
+
     class Config:
         env_file = ".env"
 

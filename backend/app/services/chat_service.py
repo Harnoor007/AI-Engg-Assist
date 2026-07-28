@@ -5,22 +5,20 @@ from app.services.conversation_service import ConversationService
 from app.services.message_service import MessageService
 
 from app.prompting.prompt_builder import PromptBuilder
+from app.ai.pipeline import AIPipeline
 
 
 class ChatService:
 
     def __init__(
         self,
-        gemini_client,
+        ai_pipeline: AIPipeline,
         conversation_service,
         message_service,
-        prompt_builder: PromptBuilder,
     ):
-
-        self.gemini_client = gemini_client
+        self.ai_pipeline = ai_pipeline
         self.conversation_service = conversation_service
         self.message_service = message_service
-        self.prompt_builder = prompt_builder
 
     async def chat(
         self,
@@ -47,14 +45,8 @@ class ChatService:
             conversation_id
         )
 
-        # Convert to Gemini format
-        gemini_messages = self.prompt_builder.build(
+        ai_response = await self.ai_pipeline.generate(
             history
-        )
-
-        # Generate response
-        ai_response = await self.gemini_client.generate(
-            gemini_messages
         )
 
         # Save AI response
